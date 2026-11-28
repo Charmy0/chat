@@ -5,6 +5,8 @@
 class Database;
 
 
+// Логика запросов. Сокетов нет: на входе JSON-запрос и id пользователя
+// (-1, если не вошёл), на выходе JSON-ответ с тем же полем "id".
 class ChatService {
 public:
     explicit ChatService(Database &db);

@@ -40,8 +40,10 @@ bool Protocol::tryExtractFrame(QByteArray &buffer, QJsonObject &out)
 
     QJsonParseError err{};
     const QJsonDocument doc = QJsonDocument::fromJson(payload, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        buffer.clear();          
         return false;
+    }
 
     out = doc.object();
     return true;

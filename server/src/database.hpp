@@ -81,9 +81,11 @@ public:
                     const QByteArray &nonce,
                     const QByteArray &ciphertext,
                     qint64 &msgIdOut);
+    bool findMessageById(qint64 messageId, MessageRecord &out);
     bool history(qint64 chatId, int limit, QVector<MessageRecord> &out);
 
 private:
     QString        m_path;
+    QString        m_connName;  
     QSqlDatabase   m_db;
 };

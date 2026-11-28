@@ -9,4 +9,5 @@ namespace Config {
     QString dbPath();     // CHAT_DB,      по умолчанию "chat.db"
     QString certPath();   // CHAT_CERT
     QString keyPath();    // CHAT_KEY
+    bool    tlsConfigured(); // заданы и CHAT_CERT, и CHAT_KEY
 }

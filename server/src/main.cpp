@@ -17,11 +17,17 @@ int main(int argc, char *argv[])
     }
 
     ChatServer server(db);
+    if (!server.initTls())
+        return 1;
+    if (!server.tlsEnabled())
+        qWarning() << "CHAT_CERT/CHAT_KEY not set: running WITHOUT TLS (debug only)";
+
     if (!server.listen(QHostAddress(Config::bindIp()), Config::port())) {
         qCritical() << "listen failed:" << server.errorString();
         return 1;
     }
-    qInfo() << "listening on" << Config::bindIp() << ":" << Config::port();
+    qInfo() << "listening on" << Config::bindIp() << ":" << Config::port()
+            << (server.tlsEnabled() ? "(TLS)" : "(plain)");
 
     return app.exec();
 }
