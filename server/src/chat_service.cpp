@@ -105,6 +105,18 @@ QString generateCode()
 
 QString normalizeCode(const QString &s) { return s.trimmed().toUpper(); }
 
+// Код, выбранный клиентом: ровно CodeLength символов из того же алфавита, что у generateCode().
+bool isValidCode(const QString &code)
+{
+    static const QString alphabet = QStringLiteral("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+    if (code.size() != CodeLength)
+        return false;
+    for (const QChar &ch : code)
+        if (!alphabet.contains(ch))
+            return false;
+    return true;
+}
+
 } // namespace
 
 ChatService::ChatService(Database &db) : m_db(db) {}
@@ -210,6 +222,22 @@ QJsonObject ChatService::onCreateChat(const QJsonObject &req, qint64 userId)
         || !getBlob(req, "check_cipher", checkCipher) || checkCipher.size() < Crypto::MacSize
         || checkCipher.size() > 1024)
         return errorResponse(id, "bad_check");
+
+    // Ключ чата считается от кода, поэтому клиент может прислать свой код (поле "code"):
+    // иначе он не успел бы зашифровать проверочное слово до создания чата.
+    if (req.contains("code")) {
+        const QString code = normalizeCode(req.value("code").toString());
+        if (!isValidCode(code))
+            return errorResponse(id, "bad_code");
+        qint64 chatId = -1;
+        if (!m_db.createChat(code, title, isHidden, static_cast<int>(maxMembers),
+                             checkNonce, checkCipher, userId, chatId))
+            return errorResponse(id, "code_taken");
+        QJsonObject r = okResponse(id);
+        r["code"]    = code;
+        r["chat_id"] = static_cast<double>(chatId);
+        return r;
+    }
 
     for (int attempt = 0; attempt < 5; ++attempt) {
         const QString code = generateCode();
