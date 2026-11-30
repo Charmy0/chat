@@ -1,4 +1,6 @@
-README СГЕНЕРЕН КЛОДОМ
+## О README
+
+Этот README сгенерирован нейросетью Claude (Anthropic) по исходному коду проекта.
 
 # Chat
 
@@ -17,6 +19,30 @@ README СГЕНЕРЕН КЛОДОМ
 - Сообщения шифруются на клиенте, сервер хранит только шифртекст.
 - Новые сообщения приходят остальным участникам сразу, без обновления.
 - Необязательный TLS между клиентом и сервером.
+
+## Скриншоты
+
+Окно входа:
+
+![Окно входа](docs/screenshots/login.png)
+
+Создание чата, приложение показывает код чата:
+
+![Код чата](docs/screenshots/chat-code.png)
+
+Главное окно: список чатов слева, переписка справа:
+
+![Главное окно](docs/screenshots/main.png)
+
+## Тестовый сервер
+
+Сейчас для проверки поднят тестовый сервер: `195.46.187.113:7878`. Чтобы подключиться к нему, соберите клиент и запустите так:
+
+```sh
+env CHAT_SERVER_IP=195.46.187.113 CHAT_PORT=7878 ./build/client/client
+```
+
+Сервер тестовый: он может быть недоступен или перезапущен, а данные на нём могут быть удалены. Не используйте для него реальные пароли.
 
 ## Архитектура
 
@@ -68,7 +94,7 @@ sudo apt install cmake pkg-config g++ qtbase5-dev libqt5sql5-sqlite libsodium-de
 ## Сборка
 
 ```sh
-git clone <адрес репозитория>
+git clone https://github.com/Charmy0/chat.git
 cd chat
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
@@ -161,3 +187,4 @@ sqlite3 chat.db "SELECT chat_id, hex(nonce), hex(ciphertext) FROM messages LIMIT
 ```
 
 В выводе только шифртекст.
+
